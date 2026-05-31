@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>CineVerse | Movie Booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="page-bg"></div>
+
+<nav class="container-fluid nav-glass">
+    <div class="nav-left">
+        <a href="{{ url_for('main.home') }}" class="brand-wrap">
+            <span class="brand-icon">🎬</span>
+            <strong>CineVerse</strong>
+        </a>
+    </div>
+
+    <div class="nav-right">
+        <button type="button" class="theme-chip" onclick="toggleThemeMode()">🌙 / ☀️</button>
+        {% if current_user.is_authenticated and current_user.role == 'customer' %}
+            <a href="{{ url_for('main.customer_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('main.movies') }}">Movies</a>
+            <a href="{{ url_for('main.my_bookings') }}">My Bookings</a>
+        {% elif current_user.is_authenticated and current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_dashboard') }}">Admin</a>
+        {% else %}
+            <a href="{{ url_for('main.login') }}">Login</a>
+            <a href="{{ url_for('main.register') }}" role="button" class="nav-cta">Register</a>
+        {% endif %}
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.logout') }}">Logout</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="container main-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <article class="flash {{ category }}">{{ msg }}</article>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/site_features.js') }}"></script>
+</body>
+</html>

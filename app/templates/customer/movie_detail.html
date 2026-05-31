@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="detail-layout">
+    <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="detail-poster cinema-poster">
+    <div class="panel movie-meta-panel">
+        <p class="eyebrow">Featured Screening</p>
+        <h2>{{ movie.title }}</h2>
+        <p>{{ movie.description }}</p>
+        <div class="meta-chips">
+            <span class="badge-pill">{{ movie.duration }} min</span>
+            <span class="badge-pill">{{ movie.rating }} ★</span>
+            <span class="badge-pill">{{ movie.language }}</span>
+            <span class="badge-pill">{{ movie.genre }}</span>
+        </div>
+
+        <div class="extras-grid">
+            <div class="mini-feature">🍿 Snack combo available</div>
+            <div class="mini-feature">💺 Premium seat selection</div>
+            <div class="mini-feature">📄 QR ticket PDF</div>
+            <div class="mini-feature">🎁 Quiz unlocks offer</div>
+        </div>
+
+        <div class="detail-action-row">
+            {% if movie.trailer_url %}
+            <a href="{{ movie.trailer_url }}" target="_blank" rel="noopener" role="button">▶ Trailer Preview</a>
+            {% endif %}
+            {% if movie.shows %}
+            <a href="{{ url_for('main.book_show', show_id=movie.shows[0].id) }}" class="secondary">Book Now</a>
+            {% endif %}
+        </div>
+
+        <h3>Show Timings</h3>
+        <div class="show-list">
+            {% for show in movie.shows %}
+            <a href="{{ url_for('main.book_show', show_id=show.id) }}" role="button">{{ show.show_time.strftime('%d %b %I:%M %p') }} - {{ show.hall.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<section class="panel review-panel">
+    <div class="section-head">
+        <h3>User Ratings & Reviews</h3>
+        <div class="review-score-chip">Average: {{ avg_rating }}</div>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.role == 'customer' %}
+    <form method="post" action="{{ url_for('main.add_review', movie_id=movie.id) }}" class="review-form">
+        <label>Rating
+            <select name="rating" required>
+                <option value="">Select</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Average</option>
+                <option value="1">1 - Poor</option>
+            </select>
+        </label>
+        <label>Review
+            <textarea name="comment" placeholder="Write your review"></textarea>
+        </label>
+        <button type="submit">Submit Review</button>
+    </form>
+    {% endif %}
+
+    <div class="review-list">
+        {% for review in reviews %}
+        <article class="review-card">
+            <div class="review-top">
+                <strong>{{ review.user.name if review.user else 'Customer' }}</strong>
+                <span class="mini-tag">{{ review.rating }}/5</span>
+            </div>
+            <p>{{ review.comment or "No comment added." }}</p>
+            <small class="muted-text">{{ review.created_at.strftime('%d %b %Y %I:%M %p') }}</small>
+        </article>
+        {% else %}
+        <p class="muted-text">No reviews yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

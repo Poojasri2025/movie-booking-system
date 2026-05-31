@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Manage Halls</h2>
+<div class="grid">
+<form method="post" class="panel">
+    <h3>Add Hall</h3>
+    <label>Name <input name="name" required></label>
+    <label>Rows <input type="number" name="rows" value="6" required></label>
+    <label>Columns <input type="number" name="cols" value="8" required></label>
+    <button type="submit">Create Hall Layout</button>
+</form>
+
+<article class="panel">
+    <h3>Available Halls</h3>
+    {% for hall in halls %}
+    <div class="admin-row">
+        <div><strong>{{ hall.name }}</strong> - {{ hall.rows }} x {{ hall.cols }}</div>
+        <small>{{ hall.seats|length }} seats</small>
+    </div>
+    {% endfor %}
+</article>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section-banner admin-banner">
+    <div>
+        <p class="eyebrow">Admin Dashboard</p>
+        <h2>Operations Overview</h2>
+        <p>Manage the platform, track revenue and control movies, food and bookings.</p>
+    </div>
+</section>
+
+<div class="stats-grid admin-stats">
+    <article class="metric-card">
+        <strong>{{ tickets_sold }}</strong>
+        <span>Tickets sold</span>
+    </article>
+    <article class="metric-card">
+        <strong>Rs. {{ '%.2f'|format(ticket_revenue) }}</strong>
+        <span>Ticket revenue</span>
+    </article>
+    <article class="metric-card">
+        <strong>Rs. {{ '%.2f'|format(food_revenue) }}</strong>
+        <span>Food revenue</span>
+    </article>
+    <article class="metric-card">
+        <strong>Rs. {{ '%.2f'|format(total_revenue) }}</strong>
+        <span>Total revenue</span>
+    </article>
+</div>
+
+<div class="admin-layout">
+    <article class="panel admin-chart-card">
+        <div class="section-head">
+            <h3>Revenue Trend</h3>
+        </div>
+        <canvas id="revChart"></canvas>
+        <div class="chart-gap"></div>
+        <canvas id="movieChart"></canvas>
+    </article>
+
+    <article class="panel admin-actions-card">
+        <div class="section-head">
+            <h3>Quick Actions</h3>
+        </div>
+        <div class="admin-actions-grid">
+            <a href="{{ url_for('main.admin_movies') }}" class="admin-action-tile">
+                <span>🎬</span>
+                <div>
+                    <strong>Manage Movies</strong>
+                    <small>Add posters, timings and prices</small>
+                </div>
+            </a>
+            <a href="{{ url_for('main.admin_halls') }}" class="admin-action-tile">
+                <span>🏛️</span>
+                <div>
+                    <strong>Manage Halls</strong>
+                    <small>Update seat layouts and theatre halls</small>
+                </div>
+            </a>
+            <a href="{{ url_for('main.admin_food') }}" class="admin-action-tile">
+                <span>🍿</span>
+                <div>
+                    <strong>Manage Food</strong>
+                    <small>Add snacks and drinks menu</small>
+                </div>
+            </a>
+            <a href="{{ url_for('main.admin_bookings') }}" class="admin-action-tile">
+                <span>🎟️</span>
+                <div>
+                    <strong>Manage Bookings</strong>
+                    <small>Review and handle customer bookings</small>
+                </div>
+            </a>
+        </div>
+    </article>
+</div>
+
+<article class="panel notification-card">
+    <div class="section-head">
+        <h3>Recent Notifications</h3>
+    </div>
+    {% if notifications %}
+    <div class="notification-list">
+        {% for n in notifications %}
+            <div class="notification-item">
+                <div>
+                    <strong>{{ n.recipient }}</strong>
+                    <p>{{ n.message }}</p>
+                </div>
+                <small>{{ n.created_at.strftime('%d %b %I:%M %p') }}</small>
+            </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="muted-text">No notifications yet.</p>
+    {% endif %}
+</article>
+
+<script>
+const dataLabels = {{ daily | map(attribute=0) | list | tojson }};
+const dataValues = {{ daily | map(attribute=1) | list | tojson }};
+const movieLabels = {{ top_movie_labels | tojson }};
+const movieValues = {{ top_movie_values | tojson }};
+new Chart(document.getElementById('revChart'), {
+    type: 'line',
+    data: {
+        labels: dataLabels,
+        datasets: [{
+            label: 'Revenue',
+            data: dataValues,
+            tension: 0.35,
+            fill: true
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { labels: { color: '#d9e1ea' } }
+        },
+        scales: {
+            x: { ticks: { color: '#c2c9d2' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y: { ticks: { color: '#c2c9d2' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        }
+    }
+});
+</script>
+{% endblock %}
+
+<script>
+if (document.getElementById('movieChart')) {
+new Chart(document.getElementById('movieChart'), {
+    type: 'bar',
+    data: {
+        labels: movieLabels,
+        datasets: [{
+            label: 'Tickets by movie',
+            data: movieValues
+        }]
+    },
+    options: {
+        plugins: { legend: { labels: { color: '#d9e1ea' } } },
+        scales: {
+            x: { ticks: { color: '#c2c9d2' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y: { ticks: { color: '#c2c9d2' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        }
+    }
+});
+}
+</script>

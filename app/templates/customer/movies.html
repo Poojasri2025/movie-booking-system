@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section-banner">
+    <div>
+        <p class="eyebrow">Now Showing</p>
+        <h2>Browse Movies</h2>
+        <p>Explore available titles, check timings and jump into seat booking.</p>
+    </div>
+</section>
+
+{% if movies %}
+<div class="content-grid movie-poster-grid">
+{% for movie in movies %}
+<article class="movie-card poster-card">
+    <div class="poster-wrap">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+        <div class="poster-overlay">
+            <span class="badge-pill">{{ movie.rating }} ★</span>
+            <span class="badge-pill">{{ movie.language }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <h3>{{ movie.title }}</h3>
+        <p><strong>{{ movie.genre }}</strong> • {{ movie.duration }} min</p>
+        <p>{{ movie.description[:110] }}...</p>
+        <div class="card-actions">
+            <a href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">View movie</a>
+            {% if movie.shows %}
+            <a href="{{ url_for('main.book_show', show_id=movie.shows[0].id) }}" class="action-link">Quick book</a>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<article class="empty-state-card">
+    <h3>No movies available</h3>
+    <p>Admin has not added any movies yet.</p>
+</article>
+{% endif %}
+{% endblock %}

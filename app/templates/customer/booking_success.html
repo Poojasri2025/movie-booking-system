@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="ticket-stage">
+    <article class="panel success-panel ticket-animated" id="ticketCard">
+        <div class="ticket-head">
+            <div>
+                <p class="eyebrow">E-Ticket Generated</p>
+                <h2>Booking Confirmed</h2>
+            </div>
+            <div class="success-badge">✓</div>
+        </div>
+        <p><strong>Movie:</strong> {{ booking.show.movie.title }}</p>
+        <p><strong>Seats:</strong> {{ booking.seats_csv }}</p>
+        <p><strong>Show:</strong> {{ booking.show.show_time.strftime('%Y-%m-%d %I:%M %p') }}</p>
+        <p><strong>Transaction:</strong> {{ booking.transaction_id }}</p>
+        <p><strong>Total:</strong> Rs. {{ '%.2f'|format(booking.total_amount) }}</p>
+        {% if booking.parking_required %}
+        <div class="parking-success-card">
+            <p><strong>Parking:</strong> Enabled</p>
+            <p><strong>Vehicle:</strong> {{ booking.vehicle_type }} / {{ booking.vehicle_number }}</p>
+            <p><strong>Parking Slot:</strong> {{ booking.parking_slot }}</p>
+            <p><strong>Parking Fee:</strong> Rs. {{ '%.2f'|format(booking.parking_fee) }}</p>
+            <p class="muted-text parking_qr_note">Scan the ticket QR to view vehicle number and parking slot details.</p>
+        </div>
+        {% endif %}
+        <div class="ticket-actions">
+            <a href="{{ url_for('main.download_ticket', booking_id=booking.id) }}" role="button">Download PDF Ticket</a>
+            <a href="{{ url_for('main.my_bookings') }}" class="secondary">View My Bookings</a>
+        </div>
+    </article>
+</div>
+<script>window.addEventListener("load", runTicketAnimation);</script>
+{% endblock %}

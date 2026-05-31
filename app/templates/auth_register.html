@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-header">
+            <p class="eyebrow">Customer Registration</p>
+            <h2>Create account</h2>
+            <p>Register and continue to the customer booking portal.</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            <label>Name
+                <input type="text" name="name" required>
+            </label>
+            <label>Email
+                <input type="email" name="email" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" required>
+            </label>
+            <label>Language
+                <select name="language_pref">
+                    <option value="en">English</option>
+                    <option value="ta">Tamil</option>
+                </select>
+            </label>
+            <button type="submit">Register</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

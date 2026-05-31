@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section-banner booking-banner">
+    <div>
+        <p class="eyebrow">Book Seats</p>
+        <h2>{{ show.movie.title }}</h2>
+        <p>{{ show.show_time.strftime('%Y-%m-%d %I:%M %p') }} • {{ show.hall.name }}</p>
+    </div>
+</section>
+
+<div class="booking-progress">
+    <div class="progress-step active">1. Seats</div>
+    <div class="progress-step">2. Snacks</div>
+    <div class="progress-step">3. Parking</div>
+    <div class="progress-step">4. Payment</div>
+</div>
+
+<div class="feature-toolbar">
+    <button type="button" class="soft-btn" onclick="startVoiceSnackAssist()">🎤 Voice Assistant</button>
+    <button type="button" class="soft-btn" onclick="launchMovieQuiz('{{ show.movie.title|e }}')">🧠 Movie Quiz</button>
+    <button type="button" class="soft-btn" onclick="setShowReminder('{{ show.movie.title|e }}', '{{ show.show_time.strftime('%Y-%m-%d %I:%M %p') }}')">⏰ Reminder</button>
+    <div class="smart-pill">⭐ Best view seats are highlighted in the center rows</div>
+</div>
+
+<div class="booking-layout-fixed">
+<form method="post" class="panel cinema-panel">
+    <div class="seat-toolbar">
+        <div class="seat-legend">
+            <span><i class="dot available"></i> Available</span>
+            <span><i class="dot booked"></i> Booked</span>
+            <span><i class="dot premium"></i> Premium</span>
+            <span><i class="dot vip"></i> VIP</span>
+            <span><i class="dot selected"></i> Selected</span>
+        </div>
+        <div class="live-chip">Theatre Grid View</div>
+    </div>
+
+    <div id="timer" class="timer">Seat hold timer: 05:00</div>
+
+    <div class="screen-wrap">
+        <div class="screen-glow"></div>
+        <div class="screen">ALL EYES THIS WAY</div>
+    </div>
+
+    <div class="theatre-grid-shell">
+        <div class="theatre-side left"></div>
+        <div class="theatre-grid-core">
+            {% for row in hall_seats|groupby('row_label') %}
+            <div class="theatre-row">
+                <div class="row-badge">{{ row.grouper }}</div>
+                <div class="theatre-seat-line">
+                    {% for seat in row.list %}
+                        {% if loop.index == 5 %}
+                        <div class="main-aisle"></div>
+                        {% endif %}
+                        {% if seat.seat_code in taken %}
+                            <label class="grid-seat booked"><span>{{ seat.seat_code }}</span></label>
+                        {% else %}
+                            <label class="grid-seat {{ seat.seat_type }} {% if seat.row_label in ['C','D'] and seat.col_number in [4,5,6] %}recommended-seat{% endif %}">
+                                <input type="checkbox" name="selected_seats" value="{{ seat.seat_code }}" data-price="{{ seat_prices[seat.seat_code] }}" data-seat-code="{{ seat.seat_code }}">
+                                <span>{{ seat.seat_code }}</span>
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="row-badge">{{ row.grouper }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="theatre-side right"></div>
+    </div>
+
+    <div class="seat-summary-bar">
+        <div class="summary-chip">Seat total: <strong id="seatTotal">0.00</strong></div>
+        <div class="summary-chip">Snack total: <strong id="snackTotal">0.00</strong></div>
+        <div class="summary-chip">Parking: <strong id="parkingTotal">0.00</strong></div>
+        <div class="summary-chip" id="selectedSeatsLabel">Selected Seats: none</div>
+    </div>
+
+    <div class="food-section-head">
+        <div>
+            <h3>Pre-book Snacks</h3>
+            <p class="muted-text">Add snacks before checkout for a smoother theatre experience.</p>
+        </div>
+        <div class="voice-status-mini" id="voiceSnackStatus">Voice snack assistant idle</div>
+    </div>
+
+    <div class="combo-suggestion" id="comboSuggestion">Combo idea: Add Popcorn + Drink for a better theatre combo</div>
+
+    <div class="snack-grid-pro">
+        {% for snack in snacks %}
+        <div class="snack-card-pro">
+            <img src="{{ snack.image_url }}" alt="{{ snack.name }}">
+            <div class="snack-card-body">
+                <div class="snack-top-line">
+                    <strong>{{ snack.name }}</strong>
+                    <span class="mini-tag">Rs. {{ '%.2f'|format(snack.price) }}</span>
+                </div>
+                <p class="muted-text">Fresh theatre snack option</p>
+                <input type="hidden" name="snack_id" value="{{ snack.id }}">
+                <div class="qty-box-pro">
+                    <label>Quantity</label>
+                    <input type="number" min="0" value="0" name="snack_qty" class="snack-qty" data-price="{{ snack.price }}" data-snack-name="{{ snack.name }}">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="parking-box">
+        <div class="parking-head">
+            <div>
+                <h3>Parking Add-on</h3>
+                <p class="muted-text">Add vehicle parking now. The parking slot and QR details will be included in your ticket.</p>
+            </div>
+            <label class="parking-toggle">
+                <input type="checkbox" name="parking_required" id="parkingToggle">
+                <span>Add parking</span>
+            </label>
+        </div>
+
+        <div class="parking-grid" id="parkingFields">
+            <label>Vehicle Type
+                <select name="vehicle_type" id="vehicleType">
+                    <option value="">Select</option>
+                    <option value="bike">Bike</option>
+                    <option value="car">Car</option>
+                    <option value="suv">SUV</option>
+                </select>
+            </label>
+            <label>Vehicle Number
+                <input type="text" name="vehicle_number" id="vehicleNumber" placeholder="TN 33 AB 1234">
+            </label>
+        </div>
+        <div class="parking-estimate" id="parkingEstimate">Parking fee: Rs. 0.00</div>
+    </div>
+
+    <label>Discount code
+        <input type="text" id="discountCodeInput" name="discount_code" placeholder="SAVE10 / FOOD20 / TICKET15">
+    </label>
+
+    <div class="quiz-reward-box">
+        <div>
+            <strong>Movie Quiz Reward</strong>
+            <p class="muted-text">Answer the quiz correctly and a discount code can be applied automatically.</p>
+        </div>
+        <button type="button" class="soft-btn" onclick="launchMovieQuiz('{{ show.movie.title|e }}')">Start Quiz</button>
+    </div>
+
+    <div class="payment-box">
+        <h3>Payment Details</h3>
+        <div class="payment-grid">
+            <label>Card Holder Name
+                <input type="text" name="card_name" placeholder="Enter card holder name" required>
+            </label>
+            <label>Card Number
+                <input type="text" name="card_number" placeholder="1234 5678 9012 3456" required>
+            </label>
+            <label>Expiry
+                <input type="text" name="expiry" placeholder="MM/YY" required>
+            </label>
+            <label>CVV
+                <input type="password" name="cvv" placeholder="123" required>
+            </label>
+        </div>
+        <p class="payment-note">Demo payment only. Enter details and confirm booking.</p>
+    </div>
+
+    <article class="summary-box">
+        <div>Seat total: <strong id="seatTotalMobile">0.00</strong></div>
+        <div>Snack total: <strong id="snackTotalMobile">0.00</strong></div>
+        <div>Parking fee: <strong id="parkingTotalMobile">0.00</strong></div>
+        <div id="smartSuggestNote">Smart suggestion: center seats recommended for balanced view</div>
+    </article>
+
+    <button type="submit" onclick="prepareTicketAnimation()">Confirm Payment & Booking</button>
+</form>
+
+<aside class="panel booking-side-card">
+    <div class="movie-preview-card">
+        <img src="{{ show.movie.poster_url }}" alt="{{ show.movie.title }}">
+        <h3>{{ show.movie.title }}</h3>
+        <p>{{ show.movie.genre }} • {{ show.movie.language }}</p>
+        <p>{{ show.movie.duration }} mins • Rating {{ show.movie.rating }}</p>
+    </div>
+
+    <div class="preview-box">
+        <h3>Quick Preview</h3>
+        <div class="mini-screen">SCREEN</div>
+        <div class="mini-theatre-grid">
+            <span class="mini-seat"></span><span class="mini-seat"></span><span class="mini-seat active"></span><span class="mini-seat active"></span><span class="mini-seat"></span>
+            <span class="mini-seat"></span><span class="mini-seat"></span><span class="mini-seat active"></span><span class="mini-seat active"></span><span class="mini-seat"></span>
+            <span class="mini-seat"></span><span class="mini-seat"></span><span class="mini-seat"></span><span class="mini-seat"></span><span class="mini-seat"></span>
+        </div>
+        <p class="small-note">Highlighted seats are usually the best cinematic view.</p>
+    </div>
+
+    <div class="preview-box">
+        <h3>Unique Features</h3>
+        <ul class="feature-list">
+            <li>Voice snack assistant</li>
+            <li>Movie quiz reward</li>
+            <li>Parking QR slot support</li>
+            <li>E-ticket animation after booking</li>
+        </ul>
+    </div>
+</aside>
+</div>
+
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

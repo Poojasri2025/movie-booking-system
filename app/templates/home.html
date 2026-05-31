@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-stage">
+    <div class="hero-backdrop"></div>
+    <div class="hero-content">
+        <p class="eyebrow">Movie Booking Platform</p>
+        <h1>Login to continue</h1>
+        <p class="hero-subtitle">
+            Book tickets, select seats, pre-order snacks and manage shows with a clean theatre-style experience.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('main.login') }}" role="button">Login</a>
+            <a href="{{ url_for('main.register') }}" class="secondary">Create Account</a>
+        </div>
+
+        <div class="hero-feature-grid">
+            <article class="feature-card">
+                <h3>Smart Booking</h3>
+                <p>Choose seats with a hall layout designed like a real ticketing website.</p>
+            </article>
+            <article class="feature-card">
+                <h3>Snack Ordering</h3>
+                <p>Add popcorn, nachos and drinks before checkout in one smooth flow.</p>
+            </article>
+            <article class="feature-card">
+                <h3>Admin Control</h3>
+                <p>Manage movies, halls, bookings and food items from a dedicated dashboard.</p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

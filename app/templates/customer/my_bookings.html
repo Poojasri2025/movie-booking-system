@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Bookings</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Movie</th>
+            <th>Show Time</th>
+            <th>Seats</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Ticket</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.show.movie.title }}</td>
+            <td>{{ booking.show.show_time.strftime('%Y-%m-%d %I:%M %p') }}</td>
+            <td>{{ booking.seats_csv }}</td>
+            <td>Rs. {{ '%.2f'|format(booking.total_amount) }}</td>
+            <td>{{ booking.status }}</td>
+            <td><a href="{{ url_for('main.download_ticket', booking_id=booking.id) }}">PDF</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

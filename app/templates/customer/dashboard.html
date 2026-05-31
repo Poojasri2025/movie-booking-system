@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section-banner customer-banner">
+    <div>
+        <p class="eyebrow">Customer Dashboard</p>
+        <h2>Welcome, {{ current_user.name }}</h2>
+        <p>Browse upcoming shows, check your activity and continue booking in a cleaner layout.</p>
+    </div>
+</section>
+
+<div class="stats-grid dashboard-metrics">
+    <article class="metric-card">
+        <strong>{{ current_user.bookings|length }}</strong>
+        <span>Total bookings</span>
+    </article>
+    <article class="metric-card">
+        <strong>{{ recommendations|length }}</strong>
+        <span>Recommended titles</span>
+    </article>
+    <article class="metric-card">
+        <strong>{{ shows|length }}</strong>
+        <span>Upcoming shows</span>
+    </article>
+</div>
+
+<h3 class="section-title">Upcoming Shows</h3>
+<div class="show-grid">
+{% for show in shows %}
+    <article class="show-card">
+        <img src="{{ show.movie.poster_url }}" alt="{{ show.movie.title }}" class="show-card-poster">
+        <div class="show-card-body">
+            <div class="show-card-top">
+                <h4>{{ show.movie.title }}</h4>
+                <span class="mini-tag">{{ show.movie.language }}</span>
+            </div>
+            <p class="muted-text">{{ show.hall.name }}</p>
+            <p class="muted-text">{{ show.show_time.strftime('%Y-%m-%d %I:%M %p') }}</p>
+            <div class="card-actions">
+                <a href="{{ url_for('main.book_show', show_id=show.id) }}" class="action-link">Book seats</a>
+                <button type="button" class="soft-btn" onclick="setShowReminder('{{ show.movie.title|e }}', '{{ show.show_time.strftime('%Y-%m-%d %I:%M %p') }}')">Reminder</button>
+            </div>
+        </div>
+    </article>
+{% endfor %}
+</div>
+
+<h3 class="section-title">Recommended for You</h3>
+<div class="content-grid">
+{% for movie in recommendations %}
+    <article class="movie-card mini">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+        <div class="card-body">
+            <h4>{{ movie.title }}</h4>
+            <p>{{ movie.genre }}</p>
+        </div>
+    </article>
+{% endfor %}
+</div>
+{% endblock %}
